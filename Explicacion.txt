@@ -1,0 +1,9 @@
+// Blanco y negro
+
+python ascii.py foto.jpg --width 100 --save
+
+// Color
+
+python ascii.py foto.jpg --width 120 --color --save
+
+less -R logo.txt

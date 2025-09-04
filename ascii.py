@@ -1,30 +1,39 @@
 import argparse
 from PIL import Image
 
-
 CHARS = "@%#*+=-:. "
 
 def rgb_to_ansi(r, g, b, char):
-
     return f"\033[38;2;{r};{g};{b}m{char}\033[0m"
 
 def image_to_ascii(path, width=80, color=False, save=False):
     img = Image.open(path)
     w, h = img.size
     aspect = h / w
-    new_h = int(width * aspect * 0.45)
+    new_h = max(1, int(width * aspect * 0.45))  # nunca cero
     img = img.resize((width, new_h))
 
     if not color:
-        img = img.convert("L") 
-        pixels = list(img.getdata())
-        mapped = [CHARS[p // 25] for p in pixels]
+        img = img.convert("L")
+        pixels = img.getdata()
+        mapped = [
+            CHARS[p * (len(CHARS) - 1) // 255] for p in pixels
+        ]
     else:
         img = img.convert("RGB")
         pixels = list(img.getdata())
-        mapped = [rgb_to_ansi(r, g, b, CHARS[(r + g + b) // 3 // 25]) for r, g, b in pixels]
+        mapped = [
+            rgb_to_ansi(
+                r, g, b,
+                CHARS[((r + g + b) // 3) * (len(CHARS) - 1) // 255]
+            )
+            for r, g, b in pixels
+        ]
 
-    lines = ["".join(mapped[i:i+width]) for i in range(0, len(mapped), width)]
+    lines = [
+        "".join(mapped[i:i+width])
+        for i in range(0, len(mapped), width)
+    ]
     output = "\n".join(lines)
 
     if save:
